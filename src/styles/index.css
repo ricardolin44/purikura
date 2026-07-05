@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  /* canvas / paper */
+  --color-cream: #faf7f2;
+  --color-paper: #f5f1ec;
+  /* ink */
+  --color-ink: #1a1a1a;
+  --color-muted: #8a8580;
+  /* accents — one accent per moment, never a rainbow soup */
+  --color-pink-soft: #f4a9be;
+  --color-pink-strong: #ec6f9c;
+  --color-blue-soft: #9bb9e8;
+  --color-blue-strong: #5b8dd9;
+  --color-mint-soft: #a8d8c0;
+  --color-mint-strong: #6bc298;
+
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-cream text-ink font-body antialiased;
+}
