@@ -45,8 +45,36 @@ src/
 
 ## Adding a theme or filter
 
-Both are data-driven — no core code changes needed. *(Details land with
-Phase 1's data layer.)*
+Both are data-driven — drop in a config file and it appears in the UI
+automatically. No core code changes.
+
+**New theme:** create `src/data/templates/my-theme.ts` that default-exports a
+`Template` (see [`src/lib/types.ts`](src/lib/types.ts)). Copy
+[`pink-classic.ts`](src/data/templates/pink-classic.ts) and change the colors.
+Optional `decorations` place sticker PNGs (put them in `public/decorations/`)
+at relative positions on the strip. Configs are validated at load — a broken
+file throws a readable error instead of rendering garbage.
+
+**New filter:** create `src/data/filters/my-filter.ts` that default-exports a
+`Filter`: a canvas `ctx.filter` CSS string plus optional `grain` and
+`vignette` (0..1). Copy [`film.ts`](src/data/filters/film.ts).
+
+Picker order is controlled by the optional `sortOrder` field (lower = first).
+
+## Export formats
+
+- **PNG** — 600×1800 px (2×6 in at 300 DPI)
+- **PDF · strip** — a single 2×6 in page
+- **PDF · sheet** — a 4×6 in page with the strip twice, side by side, with a
+  dashed cut line (standard photo-paper size)
+
+## PWA / offline
+
+The app is an installable PWA. Everything — app shell, fonts, and even the
+PDF library — is precached by the service worker, so **solo mode works fully
+offline** after the first visit. Note that service worker caching only runs
+on the production build (`npm run build && npm run preview`), not the dev
+server.
 
 ## Deployment
 
@@ -64,3 +92,5 @@ will add an optional tiny signaling server.
 - `ctx.filter` is used for filters; it is supported everywhere except older
   Safari. If old-Safari support ever matters, add a pixel-level fallback.
 - Privacy: everything is client-side; photos never leave the device.
+- In dev, the booth store is exposed as `window.__boothStore` so the flow can
+  be driven from the console (e.g. with a fake `getUserMedia`) for testing.
