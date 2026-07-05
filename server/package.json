@@ -1,0 +1,12 @@
+{
+  "name": "instax-purikura-signaling",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "peer": "^1.0.2"
+  }
+}
