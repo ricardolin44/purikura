@@ -63,8 +63,7 @@ export default function Landing() {
         >
           <PillButton to="/booth">open the photobooth</PillButton>
           <PillButton to="/room/new" variant="secondary">
-            take photos together
-            <span className="font-mono text-xs text-muted">soon</span>
+            take photos together ♡
           </PillButton>
         </motion.div>
       </main>
