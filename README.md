@@ -61,6 +61,23 @@ file throws a readable error instead of rendering garbage.
 
 Picker order is controlled by the optional `sortOrder` field (lower = first).
 
+## Together mode (for long-distance couples)
+
+1. One person clicks **take photos together** → gets a 5-letter room code and
+   an invite link.
+2. The other opens the link (or `/room/CODE`). Webcams connect peer-to-peer
+   (WebRTC via PeerJS) and appear side by side in one frame.
+3. Theme choice is shared; either person starts the synced countdown. At each
+   flash both clients capture their half and trade frames over the data
+   channel, so **every photo holds both of you** — and both downloads are
+   identical (host on the left). Filters stay per-person.
+4. Retakes (one slot or all) run on both screens. If the connection drops,
+   captured shots are kept and the room can be rejoined.
+
+No backend: the room code *is* the host's peer id, and signaling uses the
+free PeerJS cloud. To self-host signaling instead, run the tiny server in
+[`server/`](server/index.mjs) and set `VITE_PEER_HOST` (see comments there).
+
 ## Export formats
 
 - **PNG** — 600×1800 px (2×6 in at 300 DPI)
@@ -78,8 +95,10 @@ server.
 
 ## Deployment
 
-Static site — deploy `dist/` to Vercel or Netlify. Together mode (Phase 2)
-will add an optional tiny signaling server.
+Static site — deploy `dist/` to Vercel or Netlify (together mode needs HTTPS
+for the camera, which both provide). The signaling server in `server/` is
+optional; if you use it, host it on Render / Railway / Fly.io and set the
+`VITE_PEER_*` env vars at build time.
 
 ## Assumptions & decisions
 
