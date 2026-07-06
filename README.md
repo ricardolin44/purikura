@@ -63,9 +63,10 @@ Picker order is controlled by the optional `sortOrder` field (lower = first).
 
 ## Together mode (for long-distance couples)
 
-1. One person clicks **take photos together** → gets a 5-letter room code and
-   an invite link.
-2. The other opens the link (or `/room/CODE`). Webcams connect peer-to-peer
+1. One person clicks **take photos together → open a new room** → gets a
+   5-letter room code and an invite link.
+2. The other opens the invite link — or clicks **take photos together**,
+   types the code, and hits **join their room**. Webcams connect peer-to-peer
    (WebRTC via PeerJS) and appear side by side in one frame.
 3. Theme choice is shared; either person starts the synced countdown. At each
    flash both clients capture their half and trade frames over the data
@@ -93,12 +94,29 @@ offline** after the first visit. Note that service worker caching only runs
 on the production build (`npm run build && npm run preview`), not the dev
 server.
 
-## Deployment
+## Deployment / sharing with other people
 
-Static site — deploy `dist/` to Vercel or Netlify (together mode needs HTTPS
-for the camera, which both provide). The signaling server in `server/` is
-optional; if you use it, host it on Render / Railway / Fly.io and set the
-`VITE_PEER_*` env vars at build time.
+The camera only works on `localhost` or **HTTPS**, so "just share my IP"
+won't work — put the app on a real URL:
+
+**Permanent (recommended): Vercel or Netlify, free tier.**
+Push this repo to GitHub, then import it in the Vercel/Netlify dashboard
+(framework: Vite, build `npm run build`, output `dist/`). Every `git push`
+redeploys. SPA fallbacks are already configured (`vercel.json` for Vercel,
+`public/_redirects` for Netlify) so deep links like `/room/ABC12` load
+directly. No env vars needed — together mode uses the PeerJS cloud.
+
+**Ad-hoc (no deploy): an HTTPS tunnel to your dev server.**
+```bash
+npm run dev
+# in another terminal (no install needed with winget/brew: cloudflared)
+cloudflared tunnel --url http://localhost:5173
+```
+Share the printed `https://….trycloudflare.com` URL. `ngrok http 5173` works
+the same way. The tunnel only lives while your terminal is open.
+
+The signaling server in `server/` stays optional; if you self-host it, run it
+on Render / Railway / Fly.io and set the `VITE_PEER_*` env vars at build time.
 
 ## Assumptions & decisions
 

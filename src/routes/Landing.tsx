@@ -62,7 +62,7 @@ export default function Landing() {
           className="mt-10 flex flex-col items-center gap-3 sm:flex-row"
         >
           <PillButton to="/booth">open the photobooth</PillButton>
-          <PillButton to="/room/new" variant="secondary">
+          <PillButton to="/room" variant="secondary">
             take photos together ♡
           </PillButton>
         </motion.div>
