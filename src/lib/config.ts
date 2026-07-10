@@ -3,7 +3,7 @@
  * "instax" is a Fujifilm trademark — if this app ever goes public,
  * renaming the product is a one-line change here.
  */
-export const BRAND_NAME = "instax purikura";
+export const BRAND_NAME = "purikura";
 
 export const DEFAULT_PHOTO_COUNT = 4;
 
