@@ -5,7 +5,9 @@ import PillButton from "../components/PillButton";
 import RoomDone from "../components/room/RoomDone";
 import TogetherBooth from "../components/room/TogetherBooth";
 import VideoTile from "../components/room/VideoTile";
+import { getFilter } from "../data/filters";
 import { getTemplate } from "../data/templates";
+import { bakeStrip } from "../features/compose/bake";
 import { useRoom, type RoomPhase } from "../features/realtime/useRoom";
 import { useBoothStore } from "../store/boothStore";
 
@@ -75,7 +77,7 @@ export default function Room() {
           setCaptureRun({ run: msg.run, slots: msg.slots });
           setView("booth");
         } else if (msg.t === "newset") {
-          goToNewSet();
+          void goToNewSet();
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,18 +91,26 @@ export default function Room() {
     setView("booth");
   }
 
-  // save the finished strip to the gallery and reset to the theme picker.
-  // clearing captureRun stops the freshly-mounted booth from re-running the
-  // previous capture sequence.
-  function goToNewSet() {
-    useBoothStore.getState().startNewSet();
+  // bake the finished strip (each side with its own chosen filter) into the
+  // gallery, then reset to the theme picker. clearing captureRun stops the
+  // freshly-mounted booth from re-running the previous capture sequence.
+  async function goToNewSet() {
+    const state = useBoothStore.getState();
+    const tmpl = getTemplate(state.templateId);
+    const complete =
+      !!tmpl && state.shots.length === tmpl.photoCount && state.shots.every(Boolean);
+    if (complete) {
+      const baked = await bakeStrip(tmpl, getFilter(state.filterId), state.shots);
+      useBoothStore.getState().addBakedStrip(baked);
+    }
+    useBoothStore.getState().newSet();
     setCaptureRun(null);
     setView("booth");
   }
 
   function startNewSet() {
     room.send({ t: "newset" });
-    goToNewSet();
+    void goToNewSet();
   }
 
   async function copyLink() {

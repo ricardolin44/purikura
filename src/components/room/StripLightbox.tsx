@@ -1,37 +1,26 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { getTemplate } from "../../data/templates";
+import { getFilter } from "../../data/filters";
+import { saveStripPdf, saveStripPng } from "../../features/compose/export";
 import type { SavedStrip } from "../../lib/types";
-import ExportPanel from "../ExportPanel";
+import PillButton from "../PillButton";
 
 type Props = {
   strip: SavedStrip | null;
   onClose: () => void;
 };
 
+function takenAtLabel(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 /**
- * Full-screen viewer for a saved gallery strip. The filter is re-selectable
- * here (starting from the one it was saved with), and the same PNG/PDF
- * downloads are available as on the main finale.
+ * Lightweight viewer for a saved gallery strip. The filter is already baked
+ * into the image, so this is just the finished strip plus save options — no
+ * re-rendering, no filter picker.
  */
 export default function StripLightbox({ strip, onClose }: Props) {
-  const [filterId, setFilterId] = useState(strip?.filterId ?? "none");
-  // Hold the filter-thumbnail rendering until the popup has finished opening,
-  // so the open animation runs on a free main thread.
-  const [opened, setOpened] = useState(false);
-
-  useEffect(() => {
-    if (strip) setFilterId(strip.filterId);
-  }, [strip]);
-
-  useEffect(() => {
-    if (!strip) {
-      setOpened(false);
-      return;
-    }
-    const t = setTimeout(() => setOpened(true), 260);
-    return () => clearTimeout(t);
-  }, [strip?.id]);
+  const [busy, setBusy] = useState<"png" | "strip" | "sheet" | null>(null);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -41,11 +30,20 @@ export default function StripLightbox({ strip, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const template = strip ? getTemplate(strip.templateId) : undefined;
+  async function save(kind: "png" | "strip" | "sheet") {
+    if (!strip) return;
+    setBusy(kind);
+    try {
+      if (kind === "png") saveStripPng(strip.image);
+      else await saveStripPdf(strip.image, kind);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
     <AnimatePresence>
-      {strip && template && (
+      {strip && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -60,7 +58,7 @@ export default function StripLightbox({ strip, onClose }: Props) {
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: "spring", duration: 0.4 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-cream p-6 shadow-2xl sm:p-10"
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-cream p-6 shadow-2xl sm:p-10"
           >
             <button
               type="button"
@@ -70,14 +68,43 @@ export default function StripLightbox({ strip, onClose }: Props) {
             >
               ✕
             </button>
-            <ExportPanel
-              template={template}
-              shots={strip.shots}
-              filterId={filterId}
-              onFilterChange={setFilterId}
-              animateStrip={false}
-              carouselReady={opened}
-            />
+
+            <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:gap-10">
+              <img
+                src={strip.image}
+                alt="saved photo strip"
+                className="max-h-[62vh] w-auto rounded-md shadow-xl"
+                draggable={false}
+              />
+
+              <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
+                <div>
+                  <h2 className="font-display text-3xl font-semibold">your strip</h2>
+                  <p className="mt-2 font-mono text-xs text-muted">
+                    {getFilter(strip.filterId).name} · {takenAtLabel(strip.takenAt)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
+                  <PillButton onClick={() => save("png")} disabled={busy !== null}>
+                    {busy === "png" ? "saving…" : "save PNG"}
+                  </PillButton>
+                  <PillButton
+                    variant="secondary"
+                    onClick={() => save("strip")}
+                    disabled={busy !== null}
+                  >
+                    {busy === "strip" ? "saving…" : "PDF · 2×6 strip"}
+                  </PillButton>
+                  <PillButton
+                    variant="secondary"
+                    onClick={() => save("sheet")}
+                    disabled={busy !== null}
+                  >
+                    {busy === "sheet" ? "saving…" : "PDF · 4×6 sheet"}
+                  </PillButton>
+                </div>
+              </div>
+            </div>
           </motion.div>
         </motion.div>
       )}

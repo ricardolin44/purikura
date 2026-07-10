@@ -8,17 +8,13 @@ type Props = {
   shots: (Shot | null)[];
   selectedId: string;
   onSelect: (id: string) => void;
-  /** Hold off compositing thumbnails until the container has finished
-   * animating in (avoids starving a popup's open animation). Default true. */
-  ready?: boolean;
 };
 
 /** Horizontal filter picker: each option shows the whole strip in that filter. */
-export default function FilterCarousel({ template, shots, selectedId, onSelect, ready = true }: Props) {
+export default function FilterCarousel({ template, shots, selectedId, onSelect }: Props) {
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!ready) return;
     let active = true;
     // Wait a frame before compositing so a mount/open animation isn't starved,
     // then render the selected filter first so the visible state settles fast.
@@ -41,7 +37,7 @@ export default function FilterCarousel({ template, shots, selectedId, onSelect, 
     };
     // selectedId intentionally omitted: reordering mid-render would restart it
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [template, shots, ready]);
+  }, [template, shots]);
 
   return (
     <div

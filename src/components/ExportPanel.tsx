@@ -16,24 +16,16 @@ type Props = {
   onFilterChange: (id: string) => void;
   /** Extra actions rendered under the export buttons (retake links etc.). */
   children?: ReactNode;
-  /** Play the playful tilt-in on the strip. Off inside a modal, where it
-   * fights the popup's own open animation. Default on. */
-  animateStrip?: boolean;
-  /** Gate the (heavy) filter-thumbnail rendering. Set false while a container
-   * animation is running, then flip true. Default true. */
-  carouselReady?: boolean;
 };
 
 /** Strip preview + filter carousel + PNG/PDF downloads — used by the solo
- * result page, the together-mode finale, and the gallery lightbox. */
+ * result page and the together-mode finale. */
 export default function ExportPanel({
   template,
   shots,
   filterId,
   onFilterChange,
   children,
-  animateStrip = true,
-  carouselReady = true,
 }: Props) {
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,9 +50,9 @@ export default function ExportPanel({
   return (
     <div className="flex w-full flex-col items-center gap-8 px-6 lg:flex-row lg:items-center lg:justify-center lg:gap-16">
       <motion.div
-        initial={animateStrip ? { opacity: 0, rotate: -6, y: 24 } : false}
+        initial={{ opacity: 0, rotate: -6, y: 24 }}
         animate={{ opacity: 1, rotate: -2, y: 0 }}
-        transition={animateStrip ? { type: "spring", duration: 0.9 } : { duration: 0 }}
+        transition={{ type: "spring", duration: 0.9 }}
       >
         <StripPreview
           template={template}
@@ -83,7 +75,6 @@ export default function ExportPanel({
           shots={shots}
           selectedId={filter.id}
           onSelect={onFilterChange}
-          ready={carouselReady}
         />
 
         <div className="flex flex-wrap justify-center gap-3 lg:justify-start">

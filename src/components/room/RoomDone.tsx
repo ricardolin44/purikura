@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { getFilter } from "../../data/filters";
+import { renderStripImage } from "../../features/compose/render";
+import { saveAllStripsPdf } from "../../features/compose/export";
 import type { SavedStrip, Template } from "../../lib/types";
 import { useBoothStore } from "../../store/boothStore";
 import ExportPanel from "../ExportPanel";
@@ -10,12 +13,13 @@ type Props = {
   template: Template;
   /** Starts a synced retake on both screens. */
   onRetake: (slots: number[]) => void;
-  /** Saves this strip to the room gallery and starts a fresh set, on both screens. */
+  /** Bakes this strip into the room gallery and starts a fresh set, on both screens. */
   onNewSet: () => void;
 };
 
-/** Together-mode finale: export the current strip, retake together, start a
- * fresh set, or revisit any strip already taken in this room. */
+/** Together-mode finale: pick a filter for the current strip (it bakes in when
+ * you save or move on), retake together, start a fresh set, or revisit and
+ * save any strip already taken in this room. */
 export default function RoomDone({ template, onRetake, onNewSet }: Props) {
   const shots = useBoothStore((s) => s.shots);
   const filterId = useBoothStore((s) => s.filterId);
@@ -23,6 +27,23 @@ export default function RoomDone({ template, onRetake, onNewSet }: Props) {
   const gallery = useBoothStore((s) => s.gallery);
 
   const [viewing, setViewing] = useState<SavedStrip | null>(null);
+  const [savingAll, setSavingAll] = useState(false);
+
+  async function saveAll() {
+    setSavingAll(true);
+    try {
+      // include the current (unsaved) strip, baked with its chosen filter
+      const current = await renderStripImage({
+        template,
+        filter: getFilter(filterId),
+        shots,
+        scale: 1,
+      });
+      await saveAllStripsPdf([...gallery.map((s) => s.image), current]);
+    } finally {
+      setSavingAll(false);
+    }
+  }
 
   return (
     <>
@@ -59,17 +80,22 @@ export default function RoomDone({ template, onRetake, onNewSet }: Props) {
             >
               ↺ retake all together
             </button>
-            <span>filters are per person — pick your favorite ♡</span>
+            <span>pick a filter — it bakes into the strip ♡</span>
           </div>
 
           <div className="mt-1 flex flex-col items-center gap-2 lg:items-start">
             <PillButton onClick={onNewSet}>take another set ♡</PillButton>
             <span className="font-mono text-xs text-muted">
-              saves this strip below, then you both pick a new theme.
+              bakes your filter in, saves the strip below, then you both pick a new theme.
             </span>
           </div>
 
-          <RoomGallery gallery={gallery} onOpen={setViewing} />
+          <RoomGallery
+            gallery={gallery}
+            onOpen={setViewing}
+            onSaveAll={saveAll}
+            savingAll={savingAll}
+          />
         </div>
       </ExportPanel>
 

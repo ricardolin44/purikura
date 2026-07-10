@@ -70,11 +70,15 @@ Picker order is controlled by the optional `sortOrder` field (lower = first).
    identical (host on the left). Filters stay per-person.
 4. Retakes (one slot or all) run on both screens. If the connection drops,
    captured shots are kept and the room can be rejoined.
-5. **take another set** saves the finished strip to the room's gallery and
-   sends you both back to the theme picker for a fresh strip. Every strip
-   taken in the session shows up as a rail on the finale — tap one to reopen
-   it (re-filter and re-download) in a lightbox. The gallery lives only in
-   memory for that room session; nothing is uploaded.
+5. On the finale, pick a filter for the strip — it **bakes in** when you save
+   or move on. **take another set** bakes your chosen filter into the strip,
+   saves it to the room's gallery, and sends you both back to the theme picker
+   for a fresh one. Every strip from the session shows as a rail on the finale;
+   tap one to reopen it in a lightweight viewer with save options (the filter
+   is already baked, so no re-picking). **save all** exports every strip from
+   the session — the baked ones plus the current one — as a single multi-page
+   PDF. The gallery lives only in memory for that room session; nothing is
+   uploaded.
 
 No backend: the room code *is* the host's peer id, and signaling uses the
 free PeerJS cloud. To self-host signaling instead, run the tiny server in

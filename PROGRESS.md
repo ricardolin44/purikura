@@ -93,4 +93,27 @@ sandbox limit that blocks screenshots during video). Worth a real-device pass.
       the carousel is empty during the open, so nothing heavy competes with
       the animation.
 
+### Baked filters + save all (room gallery)
+
+- [x] Filters now **bake in** at save time: "take another set" renders the
+      strip once at full resolution with the chosen filter committed and stores
+      that finished image (no raw shots kept). Each person bakes their own
+      filter choice; the `newset` message stays synced so both bake and reset
+      together.
+- [x] Saved-strip preview is now a lightweight viewer — the baked image plus
+      save options (PNG / 2×6 PDF / 4×6 sheet), no filter carousel or
+      re-rendering. Gallery thumbnails are plain `<img>`s.
+- [x] **save all**: exports every strip from the session (baked gallery strips
+      + the current one) as one multi-page PDF, a strip per page.
+- [x] Verified in a live room: chose Film on the finale → "take another set"
+      stored a baked `film` data-URL strip with no shots; a second set left the
+      gallery rail as an `<img>` thumbnail; the lightbox showed the baked image
+      + 3 save buttons and **0 filter radios**; save-all combined gallery +
+      current (2 strips) into a PDF; guest received the synced `newset`.
+- [x] Removed the now-dead lightbox-only props on ExportPanel/FilterCarousel
+      (the lightbox no longer uses ExportPanel).
+
+Note: a baked strip is a full-res PNG data URL (~1–2 MB) held in memory for the
+session — fine for a handful of strips; cleared on new room / reset.
+
 ## Phase 3 — Customization & polish (not started)

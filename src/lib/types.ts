@@ -63,12 +63,14 @@ export type Shot = {
 
 /**
  * A completed strip kept in the room's temporary gallery (in memory, this
- * session only). Owns its shots' object URLs until the gallery is cleared.
+ * session only). The chosen filter is baked into `image` at save time, so
+ * previewing needs no re-rendering and no filter picker.
  */
 export type SavedStrip = {
   id: string;
   templateId: string;
   filterId: string;
-  shots: Shot[];
+  /** Baked, filter-applied full-resolution strip as a PNG data URL. */
+  image: string;
   takenAt: number;
 };
