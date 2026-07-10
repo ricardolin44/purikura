@@ -1,12 +1,8 @@
-# instax purikura ♡
+# purikura ♡
 
 A cute photobooth / purikura web app for couples — snap a photo strip (solo, or
 together over the internet in a later phase), style it with themes and filters,
 and download a print-ready strip.
-
-> "instax" is a Fujifilm trademark — fine for a private project, but rename
-> before going public. The brand string lives in one place:
-> [`src/lib/config.ts`](src/lib/config.ts) (`BRAND_NAME`).
 
 ## Stack
 
