@@ -16,10 +16,22 @@ type Props = {
  */
 export default function StripLightbox({ strip, onClose }: Props) {
   const [filterId, setFilterId] = useState(strip?.filterId ?? "none");
+  // Hold the filter-thumbnail rendering until the popup has finished opening,
+  // so the open animation runs on a free main thread.
+  const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     if (strip) setFilterId(strip.filterId);
   }, [strip]);
+
+  useEffect(() => {
+    if (!strip) {
+      setOpened(false);
+      return;
+    }
+    const t = setTimeout(() => setOpened(true), 260);
+    return () => clearTimeout(t);
+  }, [strip?.id]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -63,6 +75,8 @@ export default function StripLightbox({ strip, onClose }: Props) {
               shots={strip.shots}
               filterId={filterId}
               onFilterChange={setFilterId}
+              animateStrip={false}
+              carouselReady={opened}
             />
           </motion.div>
         </motion.div>

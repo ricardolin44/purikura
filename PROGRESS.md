@@ -85,6 +85,12 @@ sandbox limit that blocks screenshots during video). Worth a real-device pass.
 - [x] Filter carousel renders the selected thumbnail first and defers a frame
       so it never starves an open/mount animation.
 - [x] Gallery lightbox: dropped `backdrop-blur` (per-frame recomposite) for a
-      cheap scrim; open is smooth now.
+      cheap scrim.
+- [x] Gallery lightbox open: render the strip flat (skip the playful tilt-in
+      spring that fought the popup's own open animation) and hold the filter
+      thumbnails until the popup has opened. Verified in a live room: strip
+      wrapper is at rest (opacity 1, static −2° tilt) the instant it opens and
+      the carousel is empty during the open, so nothing heavy competes with
+      the animation.
 
 ## Phase 3 — Customization & polish (not started)
