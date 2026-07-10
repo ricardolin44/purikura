@@ -31,7 +31,9 @@ export type RoomMessage =
   /** Start a synced capture run for these strip slots. `run` de-dupes triggers. */
   | { t: "capture"; slots: number[]; run: number }
   /** One captured half-frame (PNG bytes) for a slot. */
-  | { t: "frame"; slot: number; buf: ArrayBuffer };
+  | { t: "frame"; slot: number; buf: ArrayBuffer }
+  /** Save the finished strip to the gallery and start a fresh set together. */
+  | { t: "newset" };
 
 /** Peer server options: PeerJS cloud unless VITE_PEER_HOST is set. */
 export function peerOptions(): PeerOptions {

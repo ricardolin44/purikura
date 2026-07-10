@@ -60,3 +60,15 @@ export type Shot = {
   width: number;
   height: number;
 };
+
+/**
+ * A completed strip kept in the room's temporary gallery (in memory, this
+ * session only). Owns its shots' object URLs until the gallery is cleared.
+ */
+export type SavedStrip = {
+  id: string;
+  templateId: string;
+  filterId: string;
+  shots: Shot[];
+  takenAt: number;
+};

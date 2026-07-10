@@ -50,12 +50,13 @@ export default function Room() {
     shots.length === template.photoCount &&
     shots.every((shot) => shot !== null);
 
-  // on first connect: drop any stale solo shots; host shares its theme choice
+  // on first connect: drop any stale solo shots + gallery; share theme choice
   useEffect(() => {
     if (room.phase === "connected" && !wasConnected.current) {
       wasConnected.current = true;
       const state = useBoothStore.getState();
       state.clearShots();
+      state.clearGallery();
       if (room.isHost && state.templateId) {
         room.send({ t: "theme", id: state.templateId });
       }
@@ -73,6 +74,8 @@ export default function Room() {
           runCounter.current = Math.max(runCounter.current, msg.run);
           setCaptureRun({ run: msg.run, slots: msg.slots });
           setView("booth");
+        } else if (msg.t === "newset") {
+          goToNewSet();
         }
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,6 +87,20 @@ export default function Room() {
     room.send({ t: "capture", slots, run });
     setCaptureRun({ run, slots });
     setView("booth");
+  }
+
+  // save the finished strip to the gallery and reset to the theme picker.
+  // clearing captureRun stops the freshly-mounted booth from re-running the
+  // previous capture sequence.
+  function goToNewSet() {
+    useBoothStore.getState().startNewSet();
+    setCaptureRun(null);
+    setView("booth");
+  }
+
+  function startNewSet() {
+    room.send({ t: "newset" });
+    goToNewSet();
   }
 
   async function copyLink() {
@@ -176,7 +193,7 @@ export default function Room() {
         )}
 
         {room.phase === "connected" && view === "done" && template && (
-          <RoomDone template={template} onRetake={startCapture} />
+          <RoomDone template={template} onRetake={startCapture} onNewSet={startNewSet} />
         )}
       </main>
     </div>
