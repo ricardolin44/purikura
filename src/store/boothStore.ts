@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { DEFAULT_PHOTO_COUNT } from "../lib/config";
+import { clearRenderCaches } from "../features/compose/render";
 import type { SavedStrip, Shot } from "../lib/types";
 
 interface BoothState {
@@ -87,12 +88,14 @@ export const useBoothStore = create<BoothState>((set, get) => ({
 
   clearGallery: () => {
     for (const strip of get().gallery) revoke(strip.shots);
+    clearRenderCaches();
     set({ gallery: [] });
   },
 
   reset: () => {
     revoke(get().shots);
     for (const strip of get().gallery) revoke(strip.shots);
+    clearRenderCaches();
     set({
       templateId: null,
       filterId: "none",

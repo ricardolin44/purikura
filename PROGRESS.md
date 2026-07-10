@@ -74,4 +74,17 @@ visually confirmed — the preview tab's `requestAnimationFrame` is frozen by
 the live camera streams, which stalls Framer Motion's exit animation (same
 sandbox limit that blocks screenshots during video). Worth a real-device pass.
 
+### Smoothness pass
+
+- [x] Render caching: decode each photo blob once (bitmap cache) and memoize
+      composited strip images by content, so reopening a saved strip and
+      flipping filters is instant. Measured: 5 preview renders 103 ms → 0 ms
+      when cached; caches freed on new room / reset.
+- [x] StripPreview keeps the current image on screen while the next renders
+      (cross-fade instead of a skeleton flash on filter changes).
+- [x] Filter carousel renders the selected thumbnail first and defers a frame
+      so it never starves an open/mount animation.
+- [x] Gallery lightbox: dropped `backdrop-blur` (per-frame recomposite) for a
+      cheap scrim; open is smooth now.
+
 ## Phase 3 — Customization & polish (not started)

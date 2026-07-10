@@ -11,6 +11,57 @@ export type RenderOptions = {
   date?: Date;
 };
 
+/**
+ * Decoding a photo blob (createImageBitmap) is the dominant per-render cost, so
+ * decode each shot once and reuse it. Keyed by the shot's object URL, which is
+ * unique per capture — cached bitmaps must therefore NOT be closed after a draw.
+ */
+const bitmapCache = new Map<string, Promise<ImageBitmap>>();
+
+function getBitmap(shot: Shot): Promise<ImageBitmap> {
+  let bitmap = bitmapCache.get(shot.url);
+  if (!bitmap) {
+    bitmap = createImageBitmap(shot.blob);
+    bitmapCache.set(shot.url, bitmap);
+  }
+  return bitmap;
+}
+
+/**
+ * Rendered-image cache: a fully composited strip is immutable for a given
+ * (template, filter, shots, scale), so memoize the encoded image. This makes
+ * reopening a saved strip and flipping between filters instant instead of
+ * re-compositing every time. Bounded with FIFO eviction.
+ */
+const imageCache = new Map<string, Promise<string>>();
+const IMAGE_CACHE_LIMIT = 96;
+
+function imageKey({ template, filter, shots, scale = 1, date }: RenderOptions): string {
+  const shotSig = shots.map((s) => (s ? s.url : "_")).join(",");
+  return [template.id, filter.id, scale, date ? date.getTime() : "now", shotSig].join("|");
+}
+
+/** Cached strip render as a PNG data URL — prefer this over renderStrip for UI. */
+export function renderStripImage(opts: RenderOptions): Promise<string> {
+  const key = imageKey(opts);
+  let image = imageCache.get(key);
+  if (!image) {
+    image = renderStrip(opts).then((canvas) => canvas.toDataURL("image/png"));
+    imageCache.set(key, image);
+    if (imageCache.size > IMAGE_CACHE_LIMIT) {
+      imageCache.delete(imageCache.keys().next().value as string);
+    }
+  }
+  return image;
+}
+
+/** Frees decoded bitmaps and cached images. Call at session boundaries. */
+export function clearRenderCaches() {
+  for (const bitmap of bitmapCache.values()) bitmap.then((b) => b.close()).catch(() => {});
+  bitmapCache.clear();
+  imageCache.clear();
+}
+
 /** Renders the full strip to an offscreen canvas. */
 export async function renderStrip({
   template,
@@ -33,7 +84,7 @@ export async function renderStrip({
 
   const layout = computeLayout(template);
   const bitmaps = await Promise.all(
-    shots.slice(0, template.photoCount).map((s) => (s ? createImageBitmap(s.blob) : null)),
+    shots.slice(0, template.photoCount).map((s) => (s ? getBitmap(s) : null)),
   );
   const noise = filter.grain ? makeNoiseCanvas() : null;
 
@@ -69,7 +120,7 @@ export async function renderStrip({
   await drawFooter(ctx, template, layout.footer, date);
   await drawDecorations(ctx, template);
 
-  bitmaps.forEach((b) => b?.close());
+  // bitmaps are cached and reused across renders — do not close them here
   return canvas;
 }
 

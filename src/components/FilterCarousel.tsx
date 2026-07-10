@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { filters } from "../data/filters";
-import { renderStrip } from "../features/compose/render";
+import { renderStripImage } from "../features/compose/render";
 import type { Shot, Template } from "../lib/types";
 
 type Props = {
@@ -16,17 +16,27 @@ export default function FilterCarousel({ template, shots, selectedId, onSelect }
 
   useEffect(() => {
     let active = true;
-    (async () => {
-      for (const filter of filters) {
-        const canvas = await renderStrip({ template, filter, shots, scale: 0.16 });
-        if (!active) return;
-        const url = canvas.toDataURL("image/png");
-        setThumbs((prev) => ({ ...prev, [filter.id]: url }));
-      }
-    })().catch(console.error);
+    // Wait a frame before compositing so a mount/open animation isn't starved,
+    // then render the selected filter first so the visible state settles fast.
+    // Renders are cached, so re-selecting or reopening is instant.
+    const raf = requestAnimationFrame(() => {
+      (async () => {
+        const ordered = [...filters].sort(
+          (a, b) => Number(b.id === selectedId) - Number(a.id === selectedId),
+        );
+        for (const filter of ordered) {
+          const url = await renderStripImage({ template, filter, shots, scale: 0.16 });
+          if (!active) return;
+          setThumbs((prev) => ({ ...prev, [filter.id]: url }));
+        }
+      })().catch(console.error);
+    });
     return () => {
       active = false;
+      cancelAnimationFrame(raf);
     };
+    // selectedId intentionally omitted: reordering mid-render would restart it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [template, shots]);
 
   return (

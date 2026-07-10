@@ -39,7 +39,8 @@ export default function StripLightbox({ strip, onClose }: Props) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-sm"
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}
