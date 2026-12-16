@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { getFilter } from "../../data/filters";
-import { saveStripPdf, saveStripPng } from "../../features/compose/export";
+import {
+  bakedPngFile,
+  canShareFiles,
+  saveStripPdf,
+  saveStripPng,
+  shareFile,
+} from "../../features/compose/export";
 import type { SavedStrip } from "../../lib/types";
 import PillButton from "../PillButton";
 
@@ -20,7 +26,21 @@ function takenAtLabel(ms: number): string {
  * re-rendering, no filter picker.
  */
 export default function StripLightbox({ strip, onClose }: Props) {
-  const [busy, setBusy] = useState<"png" | "strip" | "sheet" | null>(null);
+  const [busy, setBusy] = useState<"png" | "strip" | "sheet" | "share" | null>(null);
+  const canShare = canShareFiles();
+
+  // The strip is already a PNG, so the file is made at once and the share keeps the tap.
+  async function share() {
+    if (!strip) return;
+    setBusy("share");
+    try {
+      await shareFile(bakedPngFile(strip.image));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -102,6 +122,15 @@ export default function StripLightbox({ strip, onClose }: Props) {
                   >
                     {busy === "sheet" ? "saving…" : "PDF · 4×6 sheet"}
                   </PillButton>
+                  {canShare && (
+                    <PillButton
+                      variant="secondary"
+                      onClick={() => void share()}
+                      disabled={busy !== null}
+                    >
+                      {busy === "share" ? "sharing…" : "share"}
+                    </PillButton>
+                  )}
                 </div>
               </div>
             </div>

@@ -1,13 +1,19 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { getFilter } from "../data/filters";
-import { exportPdf, exportPng } from "../features/compose/export";
+import {
+  canShareFiles,
+  exportPdf,
+  exportPng,
+  shareFile,
+  stripPngFile,
+} from "../features/compose/export";
 import type { Shot, Template } from "../lib/types";
 import FilterCarousel from "./FilterCarousel";
 import PillButton from "./PillButton";
 import StripPreview from "./StripPreview";
 
-type Busy = "png" | "pdf" | "sheet" | null;
+type Busy = "png" | "pdf" | "sheet" | "share" | null;
 
 type Props = {
   template: Template;
@@ -32,8 +38,27 @@ export default function ExportPanel({
 
   const filter = getFilter(filterId);
   const input = { template, filter, shots };
+  const canShare = canShareFiles();
+  // A rendered strip waiting for a second tap (the browser wanted the share on a tap).
+  const [ready, setReady] = useState<File | null>(null);
+  useEffect(() => setReady(null), [filterId, template, shots]);
 
-  async function download(kind: Exclude<Busy, null>) {
+  async function share() {
+    setBusy("share");
+    setError(null);
+    try {
+      const file = ready ?? (await stripPngFile(input));
+      const result = await shareFile(file);
+      setReady(result === "again" ? file : null);
+    } catch (err) {
+      console.error(err);
+      setError("sharing didn't work — try download PNG instead.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function download(kind: "png" | "pdf" | "sheet") {
     setBusy(kind);
     setError(null);
     try {
@@ -87,7 +112,17 @@ export default function ExportPanel({
           <PillButton variant="secondary" onClick={() => download("sheet")} disabled={busy !== null}>
             {busy === "sheet" ? "saving…" : "PDF · 4×6 sheet"}
           </PillButton>
+          {canShare && (
+            <PillButton variant="secondary" onClick={() => void share()} disabled={busy !== null}>
+              {busy === "share" ? "getting it ready…" : ready ? "tap again to share" : "share"}
+            </PillButton>
+          )}
         </div>
+        {canShare && (
+          <p className="text-xs text-muted">
+            share sends the PNG to another app: your photos, a chat, or an app like Futari.
+          </p>
+        )}
         {error && <p className="font-mono text-xs text-pink-strong">{error}</p>}
 
         {children}

@@ -116,4 +116,15 @@ sandbox limit that blocks screenshots during video). Worth a real-device pass.
 Note: a baked strip is a full-res PNG data URL (~1–2 MB) held in memory for the
 session — fine for a handful of strips; cleared on new room / reset.
 
+### Share a strip (2026-12-17)
+
+- [x] A **share** button beside the downloads (finale) and in the gallery viewer: the
+      strip as a PNG through the phone's share sheet — Photos, a chat, or Futari, which
+      puts it straight into its Memory Album on Android and Windows. Shown only where the
+      browser can share files. A slow render can make the browser refuse the share
+      (it wants it on the tap), so the button turns into "tap again to share" with the
+      same file ready. Gallery strips are already PNGs, so they share on the first tap.
+- Build passes. The share sheet itself **needs a device test** (iPhone: share → Save
+  Image; Android/Windows: share → Futari).
+
 ## Phase 3 — Customization & polish (not started)
