@@ -82,6 +82,53 @@ export async function exportPdf(input: ExportInput, kind: "strip" | "sheet"): Pr
   pdf.save(filename("pdf"));
 }
 
+// ---- sharing (to the phone's share sheet: Photos, messages, other apps) -------
+
+export type ShareResult = "shared" | "cancelled" | "again";
+
+/** True when this browser can hand an image file to the share sheet. */
+export function canShareFiles(): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
+  try {
+    const probe = new File([new Uint8Array([0])], "strip.png", { type: "image/png" });
+    return navigator.canShare({ files: [probe] });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Opens the share sheet with the strip as a PNG. Browsers only allow this right after a
+ * tap; if rendering took too long, the result is "again" and the next tap shares the
+ * same file at once.
+ */
+export async function shareFile(file: File): Promise<ShareResult> {
+  try {
+    await navigator.share({ files: [file] });
+    return "shared";
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") return "cancelled";
+    if (err instanceof DOMException && err.name === "NotAllowedError") return "again";
+    throw err;
+  }
+}
+
+/** The finished strip (filter applied) as a PNG file, ready to share. */
+export async function stripPngFile(input: ExportInput): Promise<File> {
+  const canvas = await renderStrip({ ...input, scale: 1 });
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("PNG export failed");
+  return new File([blob], filename("png"), { type: "image/png" });
+}
+
+/** A baked strip (a PNG data URL) as a file, synchronously, so sharing keeps the tap. */
+export function bakedPngFile(image: string): File {
+  const [head, body = ""] = image.split(",", 2);
+  const type = /data:([^;]+)/.exec(head)?.[1] ?? "image/png";
+  const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  return new File([bytes], filename("png"), { type });
+}
+
 // ---- baked strips (filter already applied, stored as a PNG data URL) -------
 
 /** Saves an already-baked strip image as a PNG file. */
