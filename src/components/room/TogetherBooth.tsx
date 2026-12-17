@@ -3,13 +3,13 @@ import { captureFrame } from "../../features/capture/captureFrame";
 import { photoAspect } from "../../features/compose/layout";
 import { compositeSideBySide } from "../../features/realtime/composite";
 import type { useRoom } from "../../features/realtime/useRoom";
-import { templates } from "../../data/templates";
 import type { Template } from "../../lib/types";
 import { useBoothStore } from "../../store/boothStore";
 import Countdown from "../Countdown";
 import PillButton from "../PillButton";
 import ShutterFlash from "../ShutterFlash";
-import ThemeCard from "../ThemeCard";
+import ThemeDots, { stepTemplate } from "../tryon/ThemeDots";
+import TryOnFrame from "../tryon/TryOnFrame";
 import VideoTile from "./VideoTile";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -145,23 +145,13 @@ export default function TogetherBooth({
         </p>
       </div>
 
-      {/* shared theme row */}
-      <div className="flex max-w-full gap-3 overflow-x-auto px-2 py-1">
-        {templates.map((t) => (
-          <div key={t.id} className="shrink-0 scale-90">
-            <ThemeCard
-              template={t}
-              selected={t.id === template?.id}
-              onSelect={() => onPickTheme(t)}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* one shared frame, two booths */}
-      <div
-        className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-ink/90 shadow-lg"
-        style={{ aspectRatio: `${slotAspect}` }}
+      {/* one shared frame, two booths — wearing the shared theme; either of you
+          can swipe it, and the pick travels over the existing "theme" message */}
+      <TryOnFrame
+        template={template}
+        aspect={slotAspect}
+        onSwipe={running ? undefined : (dir) => onPickTheme(stepTemplate(template, dir))}
+        className="w-full max-w-xl"
       >
         <div className="flex h-full">
           <div className="h-full w-1/2 border-r border-cream/20">
@@ -200,7 +190,9 @@ export default function TogetherBooth({
         )}
         <Countdown count={count} />
         <ShutterFlash flashKey={flashKey} />
-      </div>
+      </TryOnFrame>
+
+      {!running && <ThemeDots value={template} onPick={onPickTheme} />}
 
       {/* thumbnail rail */}
       {template && (
@@ -236,7 +228,7 @@ export default function TogetherBooth({
         </PillButton>
       )}
       {!running && !template && (
-        <p className="font-mono text-xs text-muted">pick a theme to unlock the shutter ♡</p>
+        <p className="font-mono text-xs text-muted">swipe the picture or tap a colour to pick your theme ♡</p>
       )}
     </div>
   );
