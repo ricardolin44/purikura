@@ -9,6 +9,7 @@ import { getFilter } from "../data/filters";
 import { getTemplate } from "../data/templates";
 import { bakeStrip } from "../features/compose/bake";
 import { useRoom, type RoomPhase } from "../features/realtime/useRoom";
+import { BASE_URL } from "../lib/base";
 import { useBoothStore } from "../store/boothStore";
 
 type View = "booth" | "done";
@@ -115,7 +116,7 @@ export default function Room() {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(`${location.origin}/room/${room.code}`);
+      await navigator.clipboard.writeText(`${location.origin}${BASE_URL}room/${room.code}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

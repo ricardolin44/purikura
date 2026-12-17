@@ -8,12 +8,14 @@ import {
   shareFile,
   stripPngFile,
 } from "../features/compose/export";
+import { addToFutariAlbum } from "../features/futari/handoff";
+import { FUTARI_MODE } from "../lib/base";
 import type { Shot, Template } from "../lib/types";
 import FilterCarousel from "./FilterCarousel";
 import PillButton from "./PillButton";
 import StripPreview from "./StripPreview";
 
-type Busy = "png" | "pdf" | "sheet" | "share" | null;
+type Busy = "album" | "png" | "pdf" | "sheet" | "share" | null;
 
 type Props = {
   template: Template;
@@ -54,6 +56,20 @@ export default function ExportPanel({
       console.error(err);
       setError("sharing didn't work — try download PNG instead.");
     } finally {
+      setBusy(null);
+    }
+  }
+
+  // Futari mode: the strip goes straight into Futari's "New memory" sheet.
+  async function addToAlbum() {
+    setBusy("album");
+    setError(null);
+    try {
+      await addToFutariAlbum(await stripPngFile(input));
+      // the page is navigating to Futari; stay "busy" so nobody taps twice
+    } catch (err) {
+      console.error(err);
+      setError("couldn't reach the album — download PNG or share still work.");
       setBusy(null);
     }
   }
@@ -103,7 +119,16 @@ export default function ExportPanel({
         />
 
         <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
-          <PillButton onClick={() => download("png")} disabled={busy !== null}>
+          {FUTARI_MODE && (
+            <PillButton onClick={() => void addToAlbum()} disabled={busy !== null}>
+              {busy === "album" ? "adding…" : "add to our album ♡"}
+            </PillButton>
+          )}
+          <PillButton
+            variant={FUTARI_MODE ? "secondary" : "primary"}
+            onClick={() => download("png")}
+            disabled={busy !== null}
+          >
             {busy === "png" ? "saving…" : "download PNG"}
           </PillButton>
           <PillButton variant="secondary" onClick={() => download("pdf")} disabled={busy !== null}>
@@ -118,7 +143,7 @@ export default function ExportPanel({
             </PillButton>
           )}
         </div>
-        {canShare && (
+        {canShare && !FUTARI_MODE && (
           <p className="text-xs text-muted">
             share sends the PNG to another app: your photos, a chat, or an app like Futari.
           </p>
