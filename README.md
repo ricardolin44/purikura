@@ -123,6 +123,53 @@ the same way. The tunnel only lives while your terminal is open.
 The signaling server in `server/` stays optional; if you self-host it, run it
 on Render / Railway / Fly.io and set the `VITE_PEER_*` env vars at build time.
 
+## Inside Futari
+
+Futari (a private two-player app) serves a
+second build of purikura at **`/booth/`** on its own address, through a Vercel rewrite. It's
+the same code; one build setting changes the behaviour.
+
+**The `/booth/` build.** `BASE` sets Vite's `base` (default `/`):
+```bash
+BASE=/booth/ npm run build          # Vercel, macOS, Linux
+MSYS_NO_PATHCONV=1 BASE=/booth/ npm run build   # Git Bash on Windows (else /booth/ becomes a path)
+MSYS_NO_PATHCONV=1 BASE=/booth/ npx vite --port 5180   # dev: http://localhost:5180/booth/
+```
+The router's `basename` and public asset URLs (`src/lib/base.ts` → `assetUrl`) follow it, so
+the routes are `/booth/booth` (solo), `/booth/room` (lobby), `/booth/room/:code`,
+`/booth/result`. On Vercel this is a second project from the same repo with the env var
+`BASE=/booth/`; Futari rewrites `/booth/:path*` to that project's `/:path*` (the prefix is
+dropped: the build's files sit at its root, and its own `vercel.json` serves `index.html` for
+the routes).
+
+**Futari mode** is on when the build's base is `/booth/` (`FUTARI_MODE` in `src/lib/base.ts`).
+It's a build-time switch, not a URL parameter. In that build:
+- purikura's service worker isn't registered and no manifest or worker is emitted, so it can't
+  compete with Futari's worker on the shared origin;
+- a slim **← back to Futari** bar replaces the brand header (a full page load to `/`);
+- `/` goes straight to the solo booth (Futari links to the booth or a room, not the landing);
+- the finished strip's main button is **add to our album ♡** (solo result, together finale and
+  the room gallery viewer). Download, PDF and share stay.
+
+**The hand-off contract** (`src/features/futari/handoff.ts`). Same origin means the same Cache
+Storage, so the strip goes where Futari's share inbox (`src/pwa/shareInbox.ts` in Futari)
+looks, and Futari takes it once into its *New memory* sheet:
+```ts
+await caches.delete("futari-share-v1");
+const cache = await caches.open("futari-share-v1");
+await cache.put("/__futari-shared-photo", new Response(file, {
+  headers: { "content-type": "image/png", "x-file-name": encodeURIComponent("purikura strip.png") },
+}));
+location.assign("/?share=photo");
+```
+The PNG is under 15 MB. The cache name, key and query must match Futari's; change both or
+neither. Nothing goes to a server or into a URL.
+
+**A host-chosen room code** (both builds). `/room/new?code=XXXXX` opens the room with that
+code instead of a random one, so Futari can invite the partner with a code it made. The code
+must be 5 characters from purikura's alphabet (`/^[2-9A-HJKMNP-Z]{5}$/`, no 0/O/1/I/L);
+anything else falls back to a random code. Joining is unchanged: `/room/XXXXX`.
+
 ## Assumptions & decisions
 
 - **Burst mode** (capture more shots than slots, then pick) is deferred to

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
 import RoomDone from "../components/room/RoomDone";
@@ -9,6 +9,7 @@ import { getFilter } from "../data/filters";
 import { getTemplate } from "../data/templates";
 import { bakeStrip } from "../features/compose/bake";
 import { useRoom, type RoomPhase } from "../features/realtime/useRoom";
+import { BASE_URL } from "../lib/base";
 import { useBoothStore } from "../store/boothStore";
 
 type View = "booth" | "done";
@@ -34,7 +35,9 @@ const phaseCopy: Partial<Record<RoomPhase, { title: string; body: string }>> = {
 
 export default function Room() {
   const { code = "new" } = useParams();
-  const room = useRoom(code);
+  const [search] = useSearchParams();
+  // a host may bring its own code: /room/new?code=XXXXX
+  const room = useRoom(code, search.get("code"));
 
   const templateId = useBoothStore((s) => s.templateId);
   const shots = useBoothStore((s) => s.shots);
@@ -115,7 +118,7 @@ export default function Room() {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(`${location.origin}/room/${room.code}`);
+      await navigator.clipboard.writeText(`${location.origin}${BASE_URL}room/${room.code}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

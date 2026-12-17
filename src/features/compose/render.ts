@@ -1,3 +1,4 @@
+import { assetUrl } from "../../lib/base";
 import { STRIP } from "../../lib/config";
 import type { Filter, Shot, Template } from "../../lib/types";
 import { computeLayout, insetRect, type Rect } from "./layout";
@@ -253,7 +254,8 @@ async function drawDecorations(ctx: CanvasRenderingContext2D, template: Template
   const { renderWidth: W, renderHeight: H } = STRIP;
   for (const dec of template.decorations) {
     try {
-      const img = await loadImage(dec.src);
+      // template paths are rooted at public/; under /booth/ they need the base
+      const img = await loadImage(assetUrl(dec.src));
       const w = img.naturalWidth * dec.scale;
       const h = img.naturalHeight * dec.scale;
       ctx.save();

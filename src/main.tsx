@@ -8,12 +8,14 @@ import "@fontsource/space-mono/700.css";
 import "./styles/index.css";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
+import { FUTARI_MODE, ROUTER_BASENAME } from "./lib/base";
 
-registerSW({ immediate: true });
+// Inside Futari the origin belongs to Futari's service worker; purikura's stays out.
+if (!FUTARI_MODE) registerSW({ immediate: true });
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={ROUTER_BASENAME}>
       <App />
     </BrowserRouter>
   </React.StrictMode>,

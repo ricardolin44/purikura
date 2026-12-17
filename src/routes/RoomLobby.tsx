@@ -2,9 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
-
-/** Room codes use this alphabet (no 0/O/1/I/L) — see protocol.ts. */
-const CODE_PATTERN = /^[2-9A-HJKMNP-Z]{5}$/;
+import { CODE_PATTERN } from "../features/realtime/protocol";
 
 /** Choose: open a new room (host) or join your person's room by code. */
 export default function RoomLobby() {

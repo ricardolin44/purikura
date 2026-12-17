@@ -8,6 +8,8 @@ import {
   saveStripPng,
   shareFile,
 } from "../../features/compose/export";
+import { addToFutariAlbum } from "../../features/futari/handoff";
+import { FUTARI_MODE } from "../../lib/base";
 import type { SavedStrip } from "../../lib/types";
 import PillButton from "../PillButton";
 
@@ -26,8 +28,23 @@ function takenAtLabel(ms: number): string {
  * re-rendering, no filter picker.
  */
 export default function StripLightbox({ strip, onClose }: Props) {
-  const [busy, setBusy] = useState<"png" | "strip" | "sheet" | "share" | null>(null);
+  const [busy, setBusy] = useState<"album" | "png" | "strip" | "sheet" | "share" | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const canShare = canShareFiles();
+
+  // Futari mode: this saved strip goes straight into Futari's "New memory" sheet.
+  async function addToAlbum() {
+    if (!strip) return;
+    setBusy("album");
+    setError(null);
+    try {
+      await addToFutariAlbum(bakedPngFile(strip.image));
+    } catch (err) {
+      console.error(err);
+      setError("couldn't reach the album — save PNG or share still work.");
+      setBusy(null);
+    }
+  }
 
   // The strip is already a PNG, so the file is made at once and the share keeps the tap.
   async function share() {
@@ -105,7 +122,16 @@ export default function StripLightbox({ strip, onClose }: Props) {
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
-                  <PillButton onClick={() => save("png")} disabled={busy !== null}>
+                  {FUTARI_MODE && (
+                    <PillButton onClick={() => void addToAlbum()} disabled={busy !== null}>
+                      {busy === "album" ? "adding…" : "add to our album ♡"}
+                    </PillButton>
+                  )}
+                  <PillButton
+                    variant={FUTARI_MODE ? "secondary" : "primary"}
+                    onClick={() => save("png")}
+                    disabled={busy !== null}
+                  >
                     {busy === "png" ? "saving…" : "save PNG"}
                   </PillButton>
                   <PillButton
@@ -132,6 +158,7 @@ export default function StripLightbox({ strip, onClose }: Props) {
                     </PillButton>
                   )}
                 </div>
+                {error && <p className="font-mono text-xs text-pink-strong">{error}</p>}
               </div>
             </div>
           </motion.div>
