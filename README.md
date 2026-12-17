@@ -27,7 +27,7 @@ any other host needs HTTPS.
 ```
 src/
 ├─ routes/        # Landing, Booth (solo), Room (together — Phase 2), Result
-├─ components/    # PillButton, MiniStrip, theme cards, countdown, …
+├─ components/    # PillButton, MiniStrip, try-on frame, countdown, …
 ├─ features/
 │  ├─ capture/    # getUserMedia, countdown, shot sequence
 │  └─ compose/    # canvas strip compositor, filters, grain, PNG/PDF export
