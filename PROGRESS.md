@@ -160,7 +160,7 @@ session — fine for a handful of strips; cleared on new room / reset.
 - [x] Both builds pass. Checked at 375 px in Chromium (camera blocked there, so the "camera is
       shy" state): swipes go next/previous, dots select, hearts stickers load in both builds
       (`/decorations/` and `/booth/decorations/`), no sideways scroll.
-- Live camera inside the frame, swiping on a real touchscreen, and the together booth with two
-  people **need a device test**.
+- [x] Device test (2026-12-17): live camera inside the frame, swiping on a real
+      touchscreen, and the together booth with two people.
 
 ## Phase 3 — Customization & polish (not started)
