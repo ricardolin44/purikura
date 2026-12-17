@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Peer from "peerjs";
 import type { DataConnection, MediaConnection } from "peerjs";
-import { makeRoomCode, peerOptions, roomPeerId, type RoomMessage } from "./protocol";
+import { makeRoomCode, parseRoomCode, peerOptions, roomPeerId, type RoomMessage } from "./protocol";
 
 export type RoomPhase =
   | "camera" // acquiring the local webcam
@@ -20,10 +20,15 @@ type Listener = (msg: RoomMessage) => void;
  * Owns the whole together-mode connection: webcam, PeerJS peer, the data
  * channel, and the two-way video call. The host's peer id encodes the room
  * code, the guest dials it directly.
+ *
+ * A host may bring its own code (`/room/new?code=XXXXX`, used by Futari, which
+ * invites the partner with that code); anything invalid falls back to a random one.
  */
-export function useRoom(codeParam: string) {
+export function useRoom(codeParam: string, hostCode?: string | null) {
   const isHost = codeParam.toLowerCase() === "new";
-  const [code] = useState(() => (isHost ? makeRoomCode() : codeParam.toUpperCase()));
+  const [code] = useState(() =>
+    isHost ? (parseRoomCode(hostCode) ?? makeRoomCode()) : codeParam.toUpperCase(),
+  );
   const [phase, setPhase] = useState<RoomPhase>("camera");
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);

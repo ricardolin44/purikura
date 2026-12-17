@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import BrandHeader from "../components/BrandHeader";
 import PillButton from "../components/PillButton";
 import RoomDone from "../components/room/RoomDone";
@@ -35,7 +35,9 @@ const phaseCopy: Partial<Record<RoomPhase, { title: string; body: string }>> = {
 
 export default function Room() {
   const { code = "new" } = useParams();
-  const room = useRoom(code);
+  const [search] = useSearchParams();
+  // a host may bring its own code: /room/new?code=XXXXX
+  const room = useRoom(code, search.get("code"));
 
   const templateId = useBoothStore((s) => s.templateId);
   const shots = useBoothStore((s) => s.shots);

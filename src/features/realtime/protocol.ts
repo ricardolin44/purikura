@@ -21,6 +21,15 @@ export function makeRoomCode(length = 5): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
 }
 
+/** A valid room code: 5 characters from CODE_ALPHABET (keep the two in step). */
+export const CODE_PATTERN = /^[2-9A-HJKMNP-Z]{5}$/;
+
+/** A code someone brought (e.g. Futari's `/room/new?code=`), cleaned up, or null if it isn't valid. */
+export function parseRoomCode(raw: string | null | undefined): string | null {
+  const code = (raw ?? "").trim().toUpperCase();
+  return CODE_PATTERN.test(code) ? code : null;
+}
+
 export function roomPeerId(code: string): string {
   return PEER_PREFIX + code.toLowerCase();
 }
