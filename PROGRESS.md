@@ -127,4 +127,22 @@ session — fine for a handful of strips; cleared on new room / reset.
 - Build passes. The share sheet itself **needs a device test** (iPhone: share → Save
   Image; Android/Windows: share → Futari).
 
+### Inside Futari: the `/booth/` build (2026-12-17)
+
+- [x] `BASE` env sets the base path (default `/`); router basename and public asset URLs follow
+      it. `BASE=/booth/` is the copy Futari serves at `/booth/` (README → "Inside Futari").
+- [x] **Futari mode** (that build only): no service worker or manifest, a "← back to Futari"
+      bar, `/` goes to the solo booth, and **add to our album ♡** hands the strip PNG to
+      Futari's share inbox (`futari-share-v1` / `/__futari-shared-photo` → `/?share=photo`).
+      Download, PDF and share stay.
+- [x] `/room/new?code=XXXXX`: a host may bring its own valid code (both builds).
+- [x] Both builds pass. Checked in Chromium (Playwright, fake camera): `/booth/` → `/booth/booth`,
+      44 px back bar, no worker or manifest, hearts decorations load from `/booth/decorations/`,
+      a solo strip → "add to our album ♡" left a 600×1800 `image/png` named
+      `purikura strip.png` in the inbox and opened `/?share=photo`; `?code=ABCDE` hosted ABCDE,
+      an invalid code fell back to a random one. The normal build still shows the landing page
+      and registers `sw.js`.
+- Inside the real Futari (the rewrite, the album picking the strip up, the iPhone) **needs a
+  device test** once Futari's side ships.
+
 ## Phase 3 — Customization & polish (not started)
