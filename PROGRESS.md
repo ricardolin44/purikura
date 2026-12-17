@@ -145,4 +145,22 @@ session — fine for a handful of strips; cleared on new room / reset.
 - Inside the real Futari (the rewrite, the album picking the strip up, the iPhone) **needs a
   device test** once Futari's side ships.
 
+### Try-it-on theme picker (2026-12-17)
+
+- [x] The theme step is gone: the camera opens straight away, framed by one slot of the chosen
+      strip (paper, white border, branding + date label, the template's stickers), sized in
+      container units from the 600-wide render space so it matches the print. Swipe the picture
+      (or flick) to slide new paper in around it; the video never moves or remounts. A row of
+      44 px colour dots under it picks by tap. Starts on the first theme.
+- [x] Retakes keep the strip's theme (no picker); "← back" returns a single retake to the review.
+- [x] Together booth: the shared two-camera frame wears the theme; a swipe or a dot sends the
+      existing `theme` message, so both screens change paper together. No new message types.
+- [x] Reduced motion: frames cross-fade instead of sliding, and the frame doesn't follow the finger.
+- [x] Shot thumbnails shrink on narrow phones (they pushed the page sideways at 375 px).
+- [x] Both builds pass. Checked at 375 px in Chromium (camera blocked there, so the "camera is
+      shy" state): swipes go next/previous, dots select, hearts stickers load in both builds
+      (`/decorations/` and `/booth/decorations/`), no sideways scroll.
+- Live camera inside the frame, swiping on a real touchscreen, and the together booth with two
+  people **need a device test**.
+
 ## Phase 3 — Customization & polish (not started)

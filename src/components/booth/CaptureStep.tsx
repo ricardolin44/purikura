@@ -7,6 +7,8 @@ import { useBoothStore } from "../../store/boothStore";
 import Countdown from "../Countdown";
 import PillButton from "../PillButton";
 import ShutterFlash from "../ShutterFlash";
+import ThemeDots, { stepTemplate } from "../tryon/ThemeDots";
+import TryOnFrame from "../tryon/TryOnFrame";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -15,7 +17,8 @@ type Props = {
   /** Which strip slots to fill in this run (all of them, or one retake). */
   slots: number[];
   onDone: () => void;
-  onBack: () => void;
+  /** Back out of a single retake (to the review). Omit to hide the button. */
+  onBack?: () => void;
 };
 
 const statusCopy: Partial<Record<CameraStatus, { title: string; body: string }>> = {
@@ -43,6 +46,7 @@ export default function CaptureStep({ template, slots: slotsProp, onDone, onBack
   const slots = useRef(slotsProp).current;
   const { videoRef, status, start } = useCamera();
   const setShot = useBoothStore((s) => s.setShot);
+  const setTemplate = useBoothStore((s) => s.setTemplate);
   const shots = useBoothStore((s) => s.shots);
 
   const [count, setCount] = useState<number | null>(null);
@@ -52,6 +56,9 @@ export default function CaptureStep({ template, slots: slotsProp, onDone, onBack
   const runningRef = useRef(false);
 
   const aspect = photoAspect(template);
+  // the theme is tried on here, before a full run; a retake keeps its strip's theme
+  const choosing = !running && slots.length === template.photoCount;
+  const pick = (t: Template) => setTemplate(t.id, t.photoCount);
 
   useEffect(() => {
     start();
@@ -96,16 +103,20 @@ export default function CaptureStep({ template, slots: slotsProp, onDone, onBack
           say <span className="text-blue-strong">cheese</span> 🫶
         </h1>
         <p className="mt-3 text-muted">
-          {slots.length === 1
-            ? "one retake, make it count."
-            : `${slots.length} shots, three seconds apart. strike a pose!`}
+          {choosing
+            ? "swipe the picture to try on a theme, then strike a pose."
+            : slots.length === 1
+              ? "one retake, make it count."
+              : `${slots.length} shots, three seconds apart. strike a pose!`}
         </p>
       </div>
 
-      {/* camera frame, cropped to the exact strip-slot aspect */}
-      <div
-        className="relative w-full max-w-md overflow-hidden rounded-3xl bg-ink/90 shadow-lg"
-        style={{ aspectRatio: `${aspect}` }}
+      {/* the camera, seen through one slot of the chosen strip */}
+      <TryOnFrame
+        template={template}
+        aspect={aspect}
+        onSwipe={choosing ? (dir) => pick(stepTemplate(template, dir)) : undefined}
+        className="w-full max-w-md"
       >
         <video
           ref={videoRef}
@@ -143,14 +154,16 @@ export default function CaptureStep({ template, slots: slotsProp, onDone, onBack
         )}
         <Countdown count={count} />
         <ShutterFlash flashKey={flashKey} />
-      </div>
+      </TryOnFrame>
+
+      {choosing && <ThemeDots value={template} onPick={pick} />}
 
       {/* thumbnail rail */}
       <div className="flex gap-3">
         {shots.map((shot, i) => (
           <div
             key={i}
-            className={`h-16 overflow-hidden rounded-lg border-2 ${
+            className={`h-12 overflow-hidden rounded-lg border-2 sm:h-16 ${
               activeSlot === i ? "border-pink-strong" : "border-ink/10"
             }`}
             style={{ aspectRatio: `${aspect}` }}
@@ -165,9 +178,11 @@ export default function CaptureStep({ template, slots: slotsProp, onDone, onBack
       <div className="flex items-center gap-4">
         {!running && (
           <>
-            <PillButton variant="secondary" onClick={onBack}>
-              ← theme
-            </PillButton>
+            {onBack && (
+              <PillButton variant="secondary" onClick={onBack}>
+                ← back
+              </PillButton>
+            )}
             <PillButton onClick={runSequence} disabled={status !== "ready"}>
               start the countdown
             </PillButton>
