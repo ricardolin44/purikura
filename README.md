@@ -64,7 +64,9 @@ Picker order is controlled by the optional `sortOrder` field (lower = first).
 2. The other opens the invite link — or clicks **take photos together**,
    types the code, and hits **join their room**. Webcams connect peer-to-peer
    (WebRTC via PeerJS) and appear side by side in one frame.
-3. Theme choice is shared; either person starts the synced countdown. At each
+3. Theme choice is shared: the frame around your two cameras wears it, and
+   either of you can swipe it or tap a colour dot. Either person starts the
+   synced countdown. At each
    flash both clients capture their half and trade frames over the data
    channel, so **every photo holds both of you** — and both downloads are
    identical (host on the left). Filters stay per-person.
@@ -72,7 +74,7 @@ Picker order is controlled by the optional `sortOrder` field (lower = first).
    captured shots are kept and the room can be rejoined.
 5. On the finale, pick a filter for the strip — it **bakes in** when you save
    or move on. **take another set** bakes your chosen filter into the strip,
-   saves it to the room's gallery, and sends you both back to the theme picker
+   saves it to the room's gallery, and sends you both back to the booth
    for a fresh one. Every strip from the session shows as a rail on the finale;
    tap one to reopen it in a lightweight viewer with save options (the filter
    is already baked, so no re-picking). **save all** exports every strip from
